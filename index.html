@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-12F0RX87KT';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="家系図を無料で作成・印刷。家族の名前と「だれの子か」「だれと夫婦か」を1人ずつ入れると、世代ごとに並べた家系図を自動で描きます。夫婦は二重線、子は夫婦の線からつなぐ、よく使われる書き方です。父方と母方の祖父母をいっしょに入れた家系図も作れます。テンプレートやエクセルいらずで、A4横で印刷・画像で保存。宿題や親せきの集まり・記念に。登録不要・スマホでも使えます。">
+<link rel="canonical" href="https://uuhai0625.github.io/kakeizu-maker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="家系図メーカー|家系図を無料で作成・印刷(テンプレート不要・父方と母方の祖父母も)">
+<meta property="og:description" content="家系図を無料で作成・印刷。家族の名前と「だれの子か」「だれと夫婦か」を1人ずつ入れると、世代ごとに並べた家系図を自動で描きます。夫婦は二重線、子は夫婦の線からつなぐ、よく使われる書き方です。父方と母方の祖父母をいっしょに入れた家系図も作れます。テンプレートやエクセルいらずで、A4横で印刷・画像で保存。宿題や親せきの集まり・記念に。登録不要・スマホでも使えます。">
+<meta property="og:url" content="https://uuhai0625.github.io/kakeizu-maker/">
+<meta property="og:image" content="https://uuhai0625.github.io/kakeizu-maker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>家系図メーカー|家系図を無料で作成・印刷(テンプレート不要・父方と母方の祖父母も)</title>
+<style>
+  :root {
+    --bg: #f5f3f0;
+    --panel: #ffffff;
+    --border: #ddd6cc;
+    --field-border: #5a5046;
+    --text: #29231d;
+    --muted: #5a5046;
+    --accent: #6a4a2e;
+    --accent-dark: #4e3520;
+    --ng: #b3261e;
+    --locked: #d6cbbd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: var(--accent-dark); color: #fff; padding: 22px 20px 16px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 50px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "ppl pv" "opt pv"; column-gap: 18px; align-items: start; }
+  .layout > * { min-width: 0; }
+  #ppl-card { grid-area: ppl; } #opt-card { grid-area: opt; }
+  #pv-card { grid-area: pv; position: sticky; top: 12px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 6px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  section.card h3 { font-size: .95rem; margin: 14px 0 4px; }
+  .fine { color: var(--muted); font-size: .86rem; margin: 8px 0 0; }
+  .note { font-size: .86rem; border-left: 4px solid var(--accent); background: #f3eee8; padding: 8px 10px; margin: 0 0 12px; border-radius: 0 8px 8px 0; }
+  .badge { display: inline-block; font-size: .7rem; padding: 2px 8px; border-radius: 999px; background: #ece2d6; color: #4e3520; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field, div.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .9rem; font-weight: bold; display: block; }
+  .hint { font-size: .875rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  select, input[type=text], textarea { margin-top: 5px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); width: 100%; padding: 8px 10px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .chk { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .modes label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--field-border); border-radius: 8px; cursor: pointer; font-size: .92rem; background: #fff; }
+  .modes input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .modes label:has(input:checked) { border: 2px solid var(--accent); background: #f1e9df; font-weight: bold; }
+  .modes label:has(input:focus-visible) { outline: 3px solid #c2410c; outline-offset: 2px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; min-width: 44px; padding: 9px 16px; border-radius: 8px; font-size: .9rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.small { padding: 6px 12px; font-size: .88rem; }
+  .btn.del { color: var(--ng); border-color: #c98a85; }
+  .btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, h3:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+  .btn-row .btn { flex: 1; }
+  .status { font-size: .88rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err { color: var(--ng); font-weight: bold; }
+  .status:empty { min-height: 0; margin: 0; }
+  .status .w { display: block; color: var(--ng); font-weight: bold; }
+  #warnNote { color: var(--ng); font-weight: bold; }
+  .editbar { background: #fff4d6; border: 1px solid #e3c36a; border-radius: 8px; padding: 6px 10px; font-weight: bold; font-size: .9rem; margin: 0 0 10px; }
+  .ppl { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .per { border: 1px solid var(--border); border-radius: 10px; background: #fbf9f6; display: flex; align-items: center; gap: 6px 10px; padding: 6px 10px; }
+  .per.editing { outline: 3px solid #e3c36a; }
+  .per .tx { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: .92rem; }
+  .per .tx b { margin-right: 6px; }
+  .per .tx .sub { display: block; font-size: .82rem; color: var(--muted); }
+  .per .acts { display: flex; gap: 4px; flex: none; }
+  details.box { border: 1px solid var(--border); border-radius: 10px; background: #fbf9f6; padding: 0 10px; margin: 10px 0; }
+  details.box > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .92rem; font-weight: bold; }
+  .pv { border: 1px solid var(--border); border-radius: 8px; background: #e6e1da; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .pv canvas { width: 100%; height: auto; display: block; box-shadow: 0 1px 4px rgba(0,0,0,.25); background: #fff; }
+  .guide { font-size: .9rem; }
+  .guide ul, .guide ol { padding-left: 1.3em; margin: 6px 0; }
+  .guide li { margin: 4px 0; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #faf7f3; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; }
+  .locked-panel .feat-list { text-align: left; max-width: 620px; margin: 10px auto; font-size: .88rem; padding-left: 1.2em; }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font-size: .84rem; color: var(--muted); }
+  footer p { margin: 10px 0; }
+  footer a { color: var(--muted); display: inline-block; padding: 10px 0; }
+  #printArea { display: none; }
+  .jump { display: none; margin-top: 6px; font-size: .95rem; padding: 10px 0; min-height: 44px; }
+  #bar { display: none; }
+  @media (min-width: 861px) {
+    #pv-card { max-height: calc(100vh - 24px); overflow: auto; }
+    .pv canvas { max-height: calc(100vh - 300px); width: auto; max-width: 100%; }
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ppl" "opt" "pv"; }
+    #pv-card { position: static; }
+    .jump { display: inline-flex; align-items: center; }
+    body { padding-bottom: 64px; }
+    #bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--accent-dark); color: #fff; align-items: center; gap: 10px; padding: 8px 12px; font-size: .9rem; }
+    #bar span { flex: 1; }
+    #bar a { color: #fff; font-weight: bold; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #fff; border-radius: 8px; text-decoration: none; }
+  }
+  @media (max-width: 600px) {
+    .row2 { flex-direction: column; gap: 0; }
+    section.card { padding: 16px 12px; }
+    .pv { padding: 4px; }
+    .per { flex-wrap: wrap; }
+    .per .acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  }
+  @media print {
+    body.printing > * { display: none !important; }
+    body.printing > #printArea { display: block !important; }
+    #printArea img { display: block; break-after: page; }
+    #printArea img:last-child { break-after: auto; }
+    body:not(.printing) > * { display: none !important; }
+    body:not(.printing)::after { content: "家系図は、ページの「印刷する」ボタンから印刷してください。"; display: block; padding: 20mm; font-size: 14pt; }
+  }
+</style>
+<style id="pageStyle">@page { size: A4 landscape; margin: 0; }</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:1148px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+</head>
+<body>
+
+<header>
+  <h1>家系図メーカー</h1>
+  <p>家族の名前と「だれの子か」「だれと夫婦か」を1人ずつ入れると、家系図を自動で並べて描きます。父方と母方の祖父母をいっしょに入れた家系図も作れます。A4で印刷・画像で保存できます。登録不要・スマホでも使えます。</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥100・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+<div class="layout">
+
+  <section class="card" id="ppl-card">
+    <h2>1. 人を入れる</h2>
+    <p class="note" id="keepNote">入れた内容はどこにも送信されません(このブラウザの中だけで処理します)。</p>
+    <div class="btn-row" style="margin-top:-4px" id="sampleRow"><button type="button" class="btn small" id="sampleBtn">例を入れて試す</button></div>
+    <p class="fine" id="startHint" style="margin:0 0 8px">いちばん上の世代(祖父母など)から入れると、親を選びやすくなります。あとから入れた人を親や配偶者にしたいときは、一覧の「子を足す」「配偶者を足す」か「直す」を使います。</p>
+    <div class="status" id="pSt" role="status"></div>
+    <p class="editbar hidden" id="editBar"></p>
+    <div class="row2">
+      <label class="field"><span class="lbl">名前</span><input type="text" id="pName" maxlength="20" placeholder="例: 山田 一郎" autocomplete="off"></label>
+      <label class="field"><span class="lbl">続柄などのメモ</span><input type="text" id="pNote" maxlength="16" placeholder="例: 祖父・本家" autocomplete="off"></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span class="lbl">生まれた年</span><input type="text" id="pBorn" maxlength="12" placeholder="例: 1948、昭和23年" autocomplete="off"></label>
+      <label class="field"><span class="lbl">亡くなった年</span><input type="text" id="pDied" maxlength="12" placeholder="年が分からなければ「不明」" autocomplete="off"><span class="hint">入れると「故」を付けられます</span></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span class="lbl">親</span><select id="pParent"></select><span class="hint">夫婦は「〇〇・〇〇(夫婦)」と1つにまとめて出ます。選ぶと2人の子になります</span></label>
+      <label class="field"><span class="lbl">夫婦(配偶者)</span><select id="pSpouse"></select><span class="hint">先に入れた人から選びます</span></label>
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <button type="button" class="btn primary" id="addBtn">追加する</button>
+      <button type="button" class="btn hidden" id="cancelBtn">直すのをやめる</button>
+    </div>
+    <h3 id="pplHead" tabindex="-1">入れた人(0人)</h3>
+    <div class="ppl" id="ppl"></div>
+    <p class="fine" id="pplEmpty">まだだれも入っていません。</p>
+    <details class="box" id="moveBox">
+      <summary>保存・ほかの端末へ移す・全部消す</summary>
+      <p class="fine" style="margin-top:0">「引き継ぎ用の文をコピー」を押してメモ帳やメール・LINEに残しておくと、あとで下の欄に貼り付けて続きから作れます(人数が多いときは、メモ帳やメールに残すと確実です)。無料版と買い切り版のあいだでも移せます。</p>
+      <div class="btn-row" style="margin-top:4px"><button type="button" class="btn small" id="expBtn">引き継ぎ用の文をコピー</button></div>
+      <label class="field" style="margin-top:8px"><span class="lbl">引き継ぎ用の文を貼り付け</span><textarea id="inImp" maxlength="100000" spellcheck="false" style="min-height:70px" placeholder="ここに貼り付けます"></textarea></label>
+      <div class="btn-row" style="margin:0 0 8px"><button type="button" class="btn small" id="impBtn">今の入力と入れ替える</button></div>
+      <label class="chk"><input type="checkbox" id="chkKeep" checked> このブラウザに自動で保存する</label>
+      <span class="hint" id="keepHint">保存しても、ブラウザの閲覧データを消したときや、長いあいだ開かなかったとき(iPhoneのSafariでは7日ほど)に消えることがあります。できあがったら、印刷か画像で残しておくと安心です。</span>
+      <div class="btn-row" style="margin:8px 0 10px"><button type="button" class="btn small" id="clearBtn">入力を全部消す</button></div>
+      <div class="status" id="dataSt" role="status"></div>
+    </details>
+    <a class="jump" href="#pv-card">見本・印刷へ ↓</a>
+  </section>
+
+  <section class="card" id="opt-card">
+    <h2>2. 表題と見た目</h2>
+    <div class="row2">
+      <label class="field"><span class="lbl">表題</span><input type="text" id="inTitle" maxlength="20" placeholder="例: 山田家 家系図" autocomplete="off"></label>
+      <label class="field"><span class="lbl">日付・メモ</span><input type="text" id="inMemo" maxlength="30" placeholder="例: 令和8年11月 作成" autocomplete="off"></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span class="lbl">年の書き方</span><select id="inYears"><option value="both" selected>生まれた年〜亡くなった年</option><option value="born">生まれた年だけ</option><option value="none">書かない</option></select></label>
+      <label class="field"><span class="lbl">家系図にメモを書く</span><select id="inNotes"><option value="1" selected>書く</option><option value="0">書かない</option></select></label>
+    </div>
+    
+    <label class="chk"><input type="checkbox" id="chkDead" checked> 亡くなった人の名前の前に「故」を付ける</label>
+  </section>
+
+  <section class="card" id="pv-card">
+    <h2>3. 見本・印刷</h2>
+    
+    <p class="status" id="sumNote"></p>
+    <p class="status" id="warnNote" role="status"></p>
+    <label class="field hidden" id="pageField"><span class="lbl">見本のページ</span><select id="inPage"></select></label>
+    <div class="btn-row" style="margin-top:4px">
+      <button type="button" class="btn primary" id="printBtn">印刷する</button>
+      <button type="button" class="btn" id="pngBtn">画像で保存</button>
+    </div>
+    <div class="btn-row" style="margin-top:6px">
+      <button type="button" class="btn" id="copyBtn">一覧をコピー(Excel用)</button>
+      
+      <button type="button" class="btn" id="bigBtn">見本を大きく見る</button>
+    </div>
+    <div class="status" id="outSt" role="status"></div>
+    <div class="pv" id="pv"></div>
+    <p class="fine" id="paperNote">A4横で印刷します。画像で保存すると、コンビニのプリントでも印刷できます。「見本を大きく見る」は新しいタブで開きます。</p>
+    <a class="jump" href="#ppl-card">人を入れる ↑</a>
+  </section>
+
+</div>
+
+  <section class="card guide" id="guide">
+    <h2>家系図の作り方</h2>
+    <ol>
+      <li>いちばん上の世代(祖父母など)から順に、名前・生まれた年・続柄などのメモを入れて「追加する」を押します。</li>
+      <li>夫婦は、あとから入れた人の「夫婦(配偶者)」で、先に入れた人を選びます。</li>
+      <li>子どもは「親」で、親の夫婦(「〇〇・〇〇(夫婦)」)を選びます。一覧の「子を足す」を押すと、親を選んだ状態で入れられます。きょうだいは、上の子から順に入れると、左から年の順に並びます(ただし、配偶者の親も入れた人は、相手の家とつなぐため、きょうだいの中で相手の家に近いはしに寄ります)。</li>
+      <li>「2. 表題と見た目」で表題を入れ、「3. 見本・印刷」で見本を確かめて、印刷するか画像で保存します。</li>
+    </ol>
+    <h3>このツールの書き方(よく使われる横書きの書き方)</h3>
+    <ul>
+      <li>夫婦は二重線(＝)で結び、子どもは夫婦の線のまん中から下へ線を引いてつなぎます。</li>
+      <li>同じ世代の人は、同じ高さに並べます。上が古い世代です(片方の家の世代が多いときは、もう片方の家を下げてそろえます)。</li>
+      <li>父方と母方の祖父母を入れたときは、先に入れた家を左に並べ、父と母を二重線で結びます(父方の祖父母を先に入れると、父の家が左・母の家が右になります)。</li>
+      <li>家系図に決まった書き方はありません。昔ながらの縦書きの系図では、右を年上・夫を右に書き、親子の線を二重線にして養子を表す書き方もあります。</li>
+      <li>家系図として見やすいのは、A4なら20人、A3なら30人くらいまでが目安です(1つの段に横へ並ぶ人が多いと、もっと少なくなります)。それより多いときは、家ごとに分けて作ると字が大きくなります。</li>
+    </ul>
+    <h3>よくある質問</h3>
+    <ul>
+      <li id="faqPhone"></li>
+      <li id="faqCount"></li>
+      <li><strong>相続の手続き(相続関係説明図)に使える?</strong> 使えません。このツールは、家族の集まりや宿題・記念に使う家系図を作るためのものです。相続の手続きに出す図(相続関係説明図・法定相続情報一覧図)は、戸籍をもとに、法務局の記載例などに合わせて作ります。</li>
+      <li><strong>再婚や離婚は?</strong> 夫婦は1人の相手だけ結べます。前の配偶者との子も、今の夫婦の子として線がつながります。前の配偶者・離婚・養子は、メモに「前妻の子」「養子」などと書いて表します。</li>
+      <li><strong>入れた名前はどこかに送られる?</strong> どこにも送られません。すべてこのブラウザの中で処理し、「このブラウザに自動で保存する」にチェックがあるときだけ、このブラウザに保存します。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="pro-section">
+    <h2>大きな家系図に <span class="badge">買い切り版 ¥100(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">親せきまで広げた家系図をA3で印刷でき、人の一覧表もいっしょに作れます。</p>
+      <p>このページの機能は無料でそのまま使えます。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>A3横でも印刷</strong>: 人数が多い家系図も、字を大きくして印刷できます(無料版はA4横)。家系図として見やすいのはA3で30人くらいまでです(A3は、A3が使えるプリンターか、コンビニのプリントで印刷します)</li>
+        <li><strong>100人まで入る</strong>(無料版は20人まで)。人数が多いときは、人の一覧表で全員を確かめられます</li>
+        <li><strong>人の一覧表を印刷</strong>: 名前・続柄・生まれた年・亡くなった年・親・配偶者を表にします</li>
+        <li><strong>CSVで保存</strong>(Excelで開けます)・<strong>一覧表が2枚以上のときはZIPファイル1つにまとめて保存</strong>・<strong>ツール名が入りません</strong>(無料版は用紙の右下に小さく入ります)</li>
+        <li><strong>パソコンで使うHTMLファイルです</strong>(スマホではファイルを開けない機種があります)。ダウンロードしたファイルなので、ネットにつながっていなくても開けます。無料版で入れた人は「引き継ぎ用の文」で移せます</li>
+      </ul>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥100(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9185373" id="buyLink" target="_blank" rel="noopener">パソコン用の買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。入力した文字や数字は、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>家族の集まりや宿題・記念に使う家系図です。相続の手続きに出す図(相続関係説明図など)には使えません。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/kakeizu-maker" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-11-20</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">入力した内容はどこにも送信されません(すべてこのブラウザの中で処理し、保存のチェックがあるときだけ、このブラウザに保存します)。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">ほかのツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/soukanzu-maker/" target="_blank" rel="noopener">相関図メーカー</a> ・ <a href="https://uuhai0625.github.io/nenpyo-maker/" target="_blank" rel="noopener">年表メーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<div id="bar" aria-hidden="true"><span id="barText"></span><a href="#pv-card" tabindex="-1">見本・印刷へ</a></div>
+<div id="printArea"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function setSt(id, msg, err) { var e = $(id); if (!e) return; if (e.dataset.msg !== msg || e.textContent.indexOf(msg) !== 0) { e.textContent = msg; e.dataset.msg = msg; } e.classList.toggle("err", !!err); }
+  function setSt2(id, ok, warn) { var e = $(id); e.textContent = ""; e.dataset.msg = ""; e.classList.remove("err"); if (ok) e.appendChild(document.createTextNode(ok)); if (warn) { var s = document.createElement("span"); s.className = "w"; s.textContent = warn; e.appendChild(s); } }
+  function dict() { return Object.create(null); }
+
+  var CREDIT = true, MAXP = 20, FULL = false;
+  
+  var STORE = EDITION === "full" ? "uuhai-kakeizu-v1-full" : "uuhai-kakeizu-v1";
+  var FONT = '"BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif';
+  var INK = "#222222", HEAD = "#6a4a2e", BOXLINE = "#6a4a2e", LINEC = "#333333";
+
+  function clean(s, n) {
+    var t = Array.from(String(s == null ? "" : s)).filter(function (ch) { var c = ch.codePointAt(0); return c >= 32 && c !== 0x7f && !(c >= 0x200B && c <= 0x200D) && c !== 0xFEFF && !(c >= 0x202A && c <= 0x202E) && !(c >= 0x2066 && c <= 0x2069); }).join("").replace(/\s+/g, " ").trim();
+    return Array.from(t).slice(0, n).join("");
+  }
+
+  // ===== 人 =====
+  // 人: { id, name, note, born, died, parent(親の id、0 なら なし), spouse(配偶者の id、0 なら なし) }
+  var ppl = [], nextId = 1, editId = 0;
+  function byId(id) { for (var i = 0; i < ppl.length; i++) if (ppl[i].id === id) return ppl[i]; return null; }
+  function label(p) { return p ? p.name || "(名前なし)" : ""; }
+  // 子孫(自分をふくむ)の id
+  function descendants(id) {
+    var out = dict(), stack = [id];
+    while (stack.length) { var x = stack.pop(); if (out[x]) continue; out[x] = 1; var s = byId(x); var fam = [x]; if (s && s.spouse) fam.push(s.spouse); ppl.forEach(function (q) { if (fam.indexOf(q.parent) >= 0 && !out[q.id]) stack.push(q.id); }); }
+    return out;
+  }
+  function ancestors(id) {
+    var out = dict(), stack = [id];
+    while (stack.length) { var x = stack.pop(); var p = byId(x); if (!p || out[x]) continue; out[x] = 1; if (p.parent) { stack.push(p.parent); var pp = byId(p.parent); if (pp && pp.spouse) stack.push(pp.spouse); } }
+    return out;
+  }
+  // 親の選択肢: 夫婦は1つにまとめる
+  function fillSelects(cur) {
+    var ps = $("pParent"), ss = $("pSpouse"), me = editId || 0, bad = me ? descendants(me) : dict();
+    var pv = cur ? cur.parent : +ps.value || 0, sv = cur ? cur.spouse : +ss.value || 0;
+    ps.textContent = ""; ss.textContent = "";
+    var o = document.createElement("option"); o.value = 0; o.textContent = "なし(親を入れない)"; ps.appendChild(o);
+    var o2 = document.createElement("option"); o2.value = 0; o2.textContent = "なし"; ss.appendChild(o2);
+    var done = dict();
+    ppl.forEach(function (p) {
+      if (done[p.id] || bad[p.id]) return;
+      var sp = byId(p.spouse); done[p.id] = 1; if (sp) done[sp.id] = 1;
+      if (sp && bad[sp.id]) return;
+      var op = document.createElement("option"); op.value = p.id; op.textContent = label(p) + (sp ? "・" + label(sp) + "(夫婦)" : ""); ps.appendChild(op);
+    });
+    var anc = me ? ancestors(me) : dict(), pp0 = byId(pv);
+    if (pp0) { var a2 = ancestors(pp0.id); Object.keys(a2).forEach(function (k) { anc[k] = 1; }); if (pp0.spouse) { var a3 = ancestors(pp0.spouse); Object.keys(a3).forEach(function (k) { anc[k] = 1; }); } }
+    ppl.forEach(function (p) {
+      if (p.id === me || (p.spouse && p.spouse !== me) || bad[p.id] || anc[p.id]) return;
+      var op = document.createElement("option"); op.value = p.id; op.textContent = label(p); ss.appendChild(op);
+    });
+    // 親が夫婦の2人目なら、1人目の値で選ぶ
+    var pp = byId(pv); if (pp && !ps.querySelector('option[value="' + pv + '"]') && pp.spouse) pv = pp.spouse;
+    ps.value = ps.querySelector('option[value="' + pv + '"]') ? pv : 0;
+    ss.value = ss.querySelector('option[value="' + sv + '"]') ? sv : 0;
+  }
+  $("pParent").addEventListener("change", function () {
+    var before = +$("pSpouse").value || 0;
+    fillSelects({ parent: +$("pParent").value || 0, spouse: before });
+    if (before && !(+$("pSpouse").value)) setSt("pSt", "選んだ親の家の人なので、夫婦(配偶者)の選択を外しました。", false);
+    if (!editId) { $("editBar").classList.add("hidden"); keepParent = 0; }
+  });
+  $("pSpouse").addEventListener("change", function () { if (!editId) $("editBar").classList.add("hidden"); });
+  // 親と配偶者の組み合わせがこわれないか(自分の先祖・子孫と夫婦にしない)
+  function badPair(me, parent, spouse) {
+    if (!spouse) return false;
+    if (spouse === parent || spouse === me) return true;
+    var par = byId(parent); if (par && (par.spouse === spouse || ancestors(parent)[spouse] || (par.spouse && ancestors(par.spouse)[spouse]))) return true;
+    if (me && descendants(me)[spouse]) return true;
+    return false;
+  }
+  var keepParent = 0;
+  function sameUnit(a, b) { var pa = byId(a); return a === b || (pa && pa.spouse === b); }
+  function resetForm() {
+    editId = 0; keepParent = 0; ["pName", "pNote", "pBorn", "pDied"].forEach(function (id) { $(id).value = ""; });
+    $("addBtn").textContent = "追加する"; $("cancelBtn").classList.add("hidden"); $("editBar").classList.add("hidden");
+    fillSelects({ parent: +$("pParent").value || 0, spouse: 0 });
+  }
+  function clearParent() { fillSelects({ parent: 0, spouse: 0 }); }
+  function setSpouse(p, sid) {
+    if (p.spouse === sid) return;
+    var old = byId(p.spouse); if (old && old.spouse === p.id) old.spouse = 0;
+    p.spouse = sid;
+    var ns = byId(sid); if (ns) { var o2 = byId(ns.spouse); if (o2 && o2.id !== p.id) o2.spouse = 0; ns.spouse = p.id; }
+  }
+  $("addBtn").addEventListener("click", function () {
+    var name = clean($("pName").value, 20);
+    if (!name) { setSt("pSt", "名前を入れてください。", true); $("pName").focus(); return; }
+    var parent = +$("pParent").value || 0, spouse = +$("pSpouse").value || 0;
+    if (keepParent && parent && sameUnit(parent, keepParent)) parent = keepParent;
+    if (badPair(editId, parent, spouse)) { setSt("pSt", "夫婦に、親や先祖、自分の子や孫と同じ人は選べません。どちらかを選び直してください。", true); return; }
+    var wasEdit = !!editId;
+    if (editId) {
+      var p = byId(editId); if (!p) return;
+      if (p.spouse !== spouse) {
+        var kn = ppl.filter(function (q) { return q.parent === p.id; }).length, ko = p.spouse ? ppl.filter(function (q) { return q.parent === p.spouse; }).length : 0;
+        if ((kn || ko) && !window.confirm((kn ? label(p) + "さんを親に選んでいる子" + kn + "人は、" + (spouse ? label(byId(spouse)) + "さんとの夫婦の子として線がつながります。" : label(p) + "さんだけの子になります。") : "") + (ko ? label(byId(p.spouse)) + "さんを親に選んでいる子" + ko + "人は、" + label(byId(p.spouse)) + "さんだけの子になります。" : "") + "よろしいですか?")) return;
+      }
+      p.name = name; p.note = clean($("pNote").value, 16); p.born = clean($("pBorn").value, 12); p.died = clean($("pDied").value, 12); p.parent = parent; setSpouse(p, spouse);
+      setSt2("pSt", name + "さんを直しました。");
+    } else {
+      if (ppl.length >= MAXP) { setSt("pSt", FULL ? "100人までです。" : "無料版は20人までです(買い切り版は100人まで)。", true); return; }
+      var q = { id: nextId++, name: name, note: clean($("pNote").value, 16), born: clean($("pBorn").value, 12), died: clean($("pDied").value, 12), parent: parent, spouse: 0 };
+      ppl.push(q); setSpouse(q, spouse);
+      var pr = byId(parent);
+      setSt2("pSt", name + "さんを追加しました(" + ppl.length + "人目)。" + (pr ? "次の人の親は「" + label(pr) + (pr.spouse ? "・" + label(byId(pr.spouse)) : "") + "」のままです(きょうだいを続けて入れるとき用。ちがう人なら選び直します)。" : ""));
+    }
+    resetForm(); if (wasEdit) clearParent(); renderPpl(); refresh();
+    if (!(window.matchMedia && matchMedia("(pointer:coarse)").matches)) $("pName").focus(); else if ($("pSt").scrollIntoView) $("pSt").scrollIntoView({ block: "nearest" });
+  });
+  $("cancelBtn").addEventListener("click", function () { resetForm(); clearParent(); renderPpl(); setSt2("pSt", "直すのをやめました。"); });
+  function relText(p) {
+    var t = [], par = byId(p.parent);
+    if (par) { var ps = byId(par.spouse); t.push(label(par) + (ps ? "・" + label(ps) : "") + "の子"); }
+    var sp = byId(p.spouse); if (sp) t.push(label(sp) + "と夫婦");
+    return t.join("・");
+  }
+  function renderPpl() {
+    var box = $("ppl"); box.textContent = "";
+    ppl.forEach(function (p) {
+      var d = document.createElement("div"); d.className = "per" + (p.id === editId ? " editing" : "");
+      var tx = document.createElement("div"); tx.className = "tx";
+      var b = document.createElement("b"); b.textContent = label(p); tx.appendChild(b);
+      tx.appendChild(document.createTextNode([p.note, years(p, "both")].filter(Boolean).join(" ")));
+      var sub = document.createElement("span"); sub.className = "sub"; sub.textContent = relText(p) || "親・配偶者なし"; tx.appendChild(sub);
+      d.appendChild(tx);
+      var acts = document.createElement("div"); acts.className = "acts";
+      var k1 = document.createElement("button"); k1.type = "button"; k1.className = "btn small"; k1.textContent = "子を足す"; k1.dataset.act = "kid"; k1.dataset.id = p.id; k1.setAttribute("aria-label", label(p) + "さんの子を足す"); acts.appendChild(k1);
+      if (!p.spouse) { var k2 = document.createElement("button"); k2.type = "button"; k2.className = "btn small"; k2.textContent = "配偶者を足す"; k2.dataset.act = "sp"; k2.dataset.id = p.id; k2.setAttribute("aria-label", label(p) + "さんの配偶者を足す"); acts.appendChild(k2); }
+      var e = document.createElement("button"); e.type = "button"; e.className = "btn small"; e.textContent = "直す"; e.dataset.act = "edit"; e.dataset.id = p.id; e.setAttribute("aria-label", label(p) + "さんを直す"); acts.appendChild(e);
+      var x = document.createElement("button"); x.type = "button"; x.className = "btn small del"; x.textContent = "消す"; x.dataset.act = "del"; x.dataset.id = p.id; x.setAttribute("aria-label", label(p) + "さんを消す"); acts.appendChild(x);
+      d.appendChild(acts); box.appendChild(d);
+    });
+    $("pplEmpty").classList.toggle("hidden", ppl.length > 0);
+    $("pplHead").textContent = "入れた人(" + ppl.length + "人)";
+  }
+  $("ppl").addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
+    var id = +b.dataset.id, p = byId(id); if (!p) return;
+    if (b.dataset.act === "kid" || b.dataset.act === "sp") {
+      resetForm();
+      if (b.dataset.act === "kid") { fillSelects({ parent: id, spouse: 0 }); keepParent = id; } else fillSelects({ parent: 0, spouse: id });
+      $("editBar").textContent = label(p) + "さんの" + (b.dataset.act === "kid" ? "子" : "配偶者") + "を入れます。名前などを入れて「追加する」を押します。"; $("editBar").classList.remove("hidden");
+      if ($("ppl-card").scrollIntoView) $("ppl-card").scrollIntoView({ block: "start" });
+      $("pName").focus({ preventScroll: true }); return;
+    }
+    if (b.dataset.act === "del") {
+      var kids = ppl.filter(function (q) { return q.parent === id; }).length, spx = byId(p.spouse);
+      if (!window.confirm(label(p) + "さんを消しますか?" + (kids ? (spx ? "(この人を親に選んでいる" + kids + "人は、" + label(spx) + "さんの子になります)" : "(この人を親に選んでいる" + kids + "人は、親なしになります)") : ""))) return;
+      var sp = byId(p.spouse);
+      ppl.forEach(function (q) { if (q.parent === id) q.parent = sp ? sp.id : 0; });
+      if (sp) sp.spouse = 0;
+      ppl = ppl.filter(function (q) { return q.id !== id; }); if (editId === id) resetForm();
+      fillSelects(); renderPpl(); refresh(); setSt2("pSt", label(p) + "さんを消しました。"); $("pplHead").focus(); return;
+    }
+    editId = id; keepParent = p.parent; $("pName").value = p.name; $("pNote").value = p.note; $("pBorn").value = p.born; $("pDied").value = p.died;
+    fillSelects(p);
+    $("addBtn").textContent = "直した内容で保存する"; $("cancelBtn").classList.remove("hidden");
+    $("editBar").textContent = label(p) + "さんを直しています。直したら「直した内容で保存する」を押します。"; $("editBar").classList.remove("hidden");
+    renderPpl(); setSt2("pSt", "");
+    if ($("ppl-card").scrollIntoView) $("ppl-card").scrollIntoView({ block: "start" });
+    $("pName").focus({ preventScroll: true });
+  });
+
+  // ===== 並べ方 =====
+  // 世代: 親の世代+1。夫婦は同じ世代にそろえる
+  function generations() {
+    var g = dict(); ppl.forEach(function (p) { g[p.id] = 0; });
+    for (var it = 0; it < 2 * ppl.length + 4; it++) {
+      var ch = false;
+      ppl.forEach(function (p) {
+        var par = byId(p.parent), want = par ? g[par.id] + 1 : 0;
+        if (par) { var ps = byId(par.spouse); if (ps) want = Math.max(want, g[ps.id] + 1); }
+        if (g[p.id] < want) { g[p.id] = want; ch = true; }
+        if (par && g[par.id] < g[p.id] - 1) { g[par.id] = g[p.id] - 1; ch = true; }
+        var sp = byId(p.spouse); if (sp && g[sp.id] !== g[p.id]) { var m = Math.max(g[sp.id], g[p.id]); g[sp.id] = g[p.id] = m; ch = true; }
+      });
+      if (!ch) break;
+    }
+    // 親子が2段以上はなれたままの人を数える(線が間の段を通るため)
+    skipGen = ppl.filter(function (p) { var par = byId(p.parent); return par && g[p.id] - g[par.id] > 1; }).length;
+    return g;
+  }
+  var skipGen = 0;
+  var BW = 34, BH = 17, SG = 7, UG = 8, VG = 15;
+  function unitOf(p) { var sp = byId(p.spouse); return sp ? [p, sp] : [p]; }
+  function layoutTree() {
+    var g = generations(), units = [], uOf = dict(), placed = dict(), levels = [];
+    function key(p) { return p.spouse ? Math.min(p.id, p.spouse) + "-" + Math.max(p.id, p.spouse) : String(p.id); }
+    function kids(u) { var ids = u.m.map(function (p) { return p.id; }); return ppl.filter(function (q) { return ids.indexOf(q.parent) >= 0; }); }
+    function place(p) {
+      var k = key(p); if (placed[k]) return; placed[k] = 1;
+      var u = { m: unitOf(p), g: g[p.id] }; u.w = u.m.length * BW + (u.m.length - 1) * SG;
+      units.push(u); u.m.forEach(function (x) { uOf[x.id] = u; });
+      (levels[u.g] = levels[u.g] || []).push(u);
+      // 相手の家ともつながる子(配偶者に別の親がいる子)は、きょうだいの右端に置く
+      var ids = u.m.map(function (x) { return x.id; });
+      kids(u).map(function (c, i) { var sp = byId(c.spouse), out = sp && sp.parent && ids.indexOf(sp.parent) < 0 ? 1 : 0; return { c: c, k: out, i: i }; }).sort(function (a, b) { return a.k - b.k || a.i - b.i; }).forEach(function (o) { place(o.c); });
+    }
+    ppl.forEach(function (p) {
+      var hasPar = unitOf(p).some(function (x) { return byId(x.parent); });
+      if (!hasPar) place(p);
+    });
+    ppl.forEach(function (p) { place(p); });
+    for (var L = 0; L < levels.length; L++) levels[L] = levels[L] || [];
+    // はじめは左から順に並べる
+    levels.forEach(function (lv) { var x = 0; lv.forEach(function (u) { u.cx = x + u.w / 2; x += u.w + UG; }); });
+    function parentUnits(u) { var ps = []; u.m.forEach(function (x) { var par = byId(x.parent); if (par && uOf[par.id] && ps.indexOf(uOf[par.id]) < 0) ps.push(uOf[par.id]); }); return ps; }
+    function childUnits(u) { var cs = []; kids(u).forEach(function (c) { var cu = uOf[c.id]; if (cu && cs.indexOf(cu) < 0) cs.push(cu); }); return cs; }
+    function pack(lv, want) {
+      var n = lv.length; if (!n) return;
+      var l2r = [], r2l = [];
+      for (var i = 0; i < n; i++) { var w = want[i]; if (i) w = Math.max(w, l2r[i - 1] + (lv[i - 1].w + lv[i].w) / 2 + UG); l2r.push(w); }
+      for (var j = n - 1; j >= 0; j--) { var w2 = want[j]; if (j < n - 1) w2 = Math.min(w2, r2l[j + 1] - (lv[j + 1].w + lv[j].w) / 2 - UG); r2l[j] = w2; }
+      var fin = []; for (var k = 0; k < n; k++) fin.push((l2r[k] + r2l[k]) / 2);
+      for (var q = 1; q < n; q++) fin[q] = Math.max(fin[q], fin[q - 1] + (lv[q - 1].w + lv[q].w) / 2 + UG);
+      lv.forEach(function (u, i2) { u.cx = fin[i2]; });
+    }
+    for (var it = 0; it < 40; it++) {
+      for (var a = levels.length - 2; a >= 0; a--) pack(levels[a], levels[a].map(function (u) { var cs = childUnits(u); if (!cs.length) return u.cx; var lo = Infinity, hi = -Infinity; cs.forEach(function (c) { var cc = childCenter(u, c); lo = Math.min(lo, cc); hi = Math.max(hi, cc); }); return (lo + hi) / 2; }));
+      for (var b = 1; b < levels.length; b++) pack(levels[b], levels[b].map(function (u) { var ps = parentUnits(u); if (!ps.length) return u.cx; var s = 0; ps.forEach(function (pu) { s += pu.cx; }); var off = u.m.length > 1 && byId(u.m[0].parent) && !byId(u.m[1].parent) ? (BW + SG) / 2 : u.m.length > 1 && !byId(u.m[0].parent) && byId(u.m[1].parent) ? -(BW + SG) / 2 : 0; return s / ps.length + off; }));
+    }
+    // 子の箱のまん中(夫婦の子なら、その子の箱のまん中)
+    function childCenter(pu, cu) { var c = cu.m.filter(function (x) { return pu.m.some(function (pm) { return pm.id === x.parent; }); })[0] || cu.m[0]; return boxX(cu, c) + BW / 2; }
+    function boxX(u, p) { var i = u.m.indexOf(p); return u.cx - u.w / 2 + i * (BW + SG); }
+    var minX = Infinity, maxX = -Infinity;
+    units.forEach(function (u) { minX = Math.min(minX, u.cx - u.w / 2); maxX = Math.max(maxX, u.cx + u.w / 2); });
+    var boxes = dict();
+    units.forEach(function (u) { u.m.forEach(function (p) { boxes[p.id] = { p: p, x: boxX(u, p) - minX, y: u.g * (BH + VG), u: u }; }); });
+    var lines = [], buses = [];
+    units.forEach(function (u) {
+      if (u.m.length === 2) { var a = boxes[u.m[0].id], b2 = boxes[u.m[1].id]; lines.push({ t: "marry", x1: a.x + BW, x2: b2.x, y: a.y + BH / 2 }); }
+      var cs = kids(u); if (!cs.length) return;
+      var jx = u.m.length === 2 ? (boxes[u.m[0].id].x + BW + boxes[u.m[1].id].x) / 2 : boxes[u.m[0].id].x + BW / 2;
+      var jy = u.m.length === 2 ? boxes[u.m[0].id].y + BH / 2 : boxes[u.m[0].id].y + BH;
+      var xs = [jx]; cs.forEach(function (c) { xs.push(boxes[c.id].x + BW / 2); });
+      buses.push({ u: u, g: u.g, jx: jx, jy: jy, cs: cs, x1: Math.min.apply(null, xs), x2: Math.max.apply(null, xs) });
+    });
+    // 同じ段で横に重なる線は、高さを変える
+    var byG = dict();
+    buses.forEach(function (bu) { (byG[bu.g] = byG[bu.g] || []).push(bu); });
+    Object.keys(byG).forEach(function (gk) {
+      var list = byG[gk].sort(function (a, b) { return a.x1 - b.x1; }), ends = [];
+      list.forEach(function (bu) { var t = 0; while (t < ends.length && ends[t] > bu.x1 - 1) t++; ends[t] = bu.x2; bu.track = t; });
+      var nt = Math.max(1, ends.length), step = Math.min(2.4, (VG - 4) / nt);
+      list.forEach(function (bu) {
+        var busY = bu.g * (BH + VG) + BH + VG / 2 + (bu.track - (nt - 1) / 2) * step;
+        bu.cs.forEach(function (c) { var bx = boxes[c.id]; lines.push({ t: "v", x: bx.x + BW / 2, y1: busY, y2: bx.y }); });
+        lines.push({ t: "v", x: bu.jx, y1: bu.jy, y2: busY });
+        lines.push({ t: "h", x1: bu.x1, x2: bu.x2, y: busY });
+      });
+    });
+    return { boxes: boxes, lines: lines, w: units.length ? maxX - minX : 0, h: levels.length ? levels.length * (BH + VG) - VG : 0, gens: levels.length };
+  }
+
+  // ===== 描画 =====
+  function fitFont(ctx, text, maxW, size, bold, min) {
+    var s = size, lo = min || 1.2; ctx.font = (bold ? "bold " : "") + s + "px " + FONT;
+    while (s > lo && ctx.measureText(text).width > maxW) { s = Math.max(lo, s * 0.92); ctx.font = (bold ? "bold " : "") + s + "px " + FONT; }
+    return s;
+  }
+  function fitClip(ctx, text, maxW, size, min, bold) {
+    fitFont(ctx, text, maxW, size, bold, min);
+    if (ctx.measureText(text).width <= maxW) return text;
+    var a = Array.from(text); while (a.length > 1 && ctx.measureText(a.join("") + "…").width > maxW) a.pop();
+    return a.join("") + "…";
+  }
+  function line(ctx, x1, y1, x2, y2, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function yr(t) { return /^(\d{3,4}|(明治|大正|昭和|平成|令和)\s*(\d{1,2}|元))$/.test(String(t).normalize("NFKC")) ? t + "年" : t; }
+  function years(p, how) {
+    if (how === "none") return "";
+    if (how === "born") return p.born && p.born !== "不明" ? yr(p.born) + "生" : "";
+    if (p.born && p.died) return yr(p.born) + "〜" + yr(p.died);
+    if (p.born) return p.born === "不明" ? "" : yr(p.born) + "生";
+    if (p.died) return p.died === "不明" ? "" : yr(p.died) + "没";
+    return "";
+  }
+  function paper(C) { return C.paper === "a3" ? { W: 420, H: 297 } : { W: 297, H: 210 }; }
+  function conf() {
+    var C = { title: clean($("inTitle").value, 20), memo: clean($("inMemo").value, 30), years: $("inYears").value, notes: $("inNotes").value === "1", dead: $("chkDead").checked, paper: "a4", mode: "tree" };
+    
+    return C;
+  }
+  var M = 12;
+  function credit(ctx, P) { if (CREDIT) { ctx.fillStyle = "#8a8a8a"; ctx.font = "2.4px " + FONT; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.fillText("家系図メーカー", P.W - 10, P.H - 6); } }
+  function drawTree(ctx, C, T, P) {
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    var title = C.title || "家系図"; fitFont(ctx, title, P.W - 2 * M - 2 * 70, 8, true); ctx.fillText(title, P.W / 2, M + 7);
+    if (C.memo) { ctx.textAlign = "right"; fitFont(ctx, C.memo, 66, 3.4, false); ctx.fillText(C.memo, P.W - M, M + 7); }
+    if (!ppl.length) { ctx.textAlign = "center"; ctx.font = "5px " + FONT; ctx.fillStyle = "#777"; ctx.fillText("人を入れると、ここに家系図が出ます。", P.W / 2, P.H / 2); credit(ctx, P); return 1; }
+    var top = M + 14, aw = P.W - 2 * M, ah = P.H - top - M, s = Math.min(2.2, aw / Math.max(1, T.w), ah / Math.max(1, T.h));
+    var ox = M + (aw - T.w * s) / 2, oy = top + (ah - T.h * s) / 2;
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+    T.lines.forEach(function (l) {
+      if (l.t === "marry") { line(ctx, l.x1, l.y - 0.7, l.x2, l.y - 0.7, LINEC, 0.35); line(ctx, l.x1, l.y + 0.7, l.x2, l.y + 0.7, LINEC, 0.35); }
+      else if (l.t === "v") line(ctx, l.x, l.y1, l.x, l.y2, LINEC, 0.35);
+      else line(ctx, l.x1, l.y, l.x2, l.y, LINEC, 0.35);
+    });
+    Object.keys(T.boxes).forEach(function (id) {
+      var b = T.boxes[id], p = b.p, dead = !!p.died;
+      ctx.fillStyle = "#fff"; ctx.fillRect(b.x, b.y, BW, BH);
+      ctx.strokeStyle = BOXLINE; ctx.lineWidth = 0.4; ctx.strokeRect(b.x, b.y, BW, BH);
+      var lines = [], nm = (C.dead && dead ? "故 " : "") + label(p), yr = years(p, C.years), nt = C.notes ? p.note : "";
+      ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      var rows = [nm].concat(nt ? [nt] : []).concat(yr ? [yr] : []), n = rows.length, cy = b.y + BH / 2, step = 4.6;
+      rows.forEach(function (t, i) {
+        var y = cy + (i - (n - 1) / 2) * step;
+        if (i === 0) { t = fitClip(ctx, t, BW - 2.5, 4.4, 2.6, true); } else { ctx.fillStyle = "#4a4038"; t = fitClip(ctx, t, BW - 2.5, 3, 2.2, false); }
+        ctx.fillText(t, b.x + BW / 2, y); ctx.fillStyle = INK;
+      });
+    });
+    ctx.restore();
+    credit(ctx, P);
+    return s;
+  }
+  
+  function layout(C) {
+    if (C.mode === "list" && FULL) { var per = lper(C), n = Math.max(1, Math.ceil(ppl.length / per)), out = []; for (var i = 0; i < n; i++) out.push({ kind: "list", idx: i, of: n, start: i * per }); return out; }
+    return [{ kind: "tree", idx: 0, of: 1 }];
+  }
+  function drawPage(ctx, C, T, L, pi, k) {
+    var pg = L[pi], P = paper(C), s = 1;
+    ctx.save(); ctx.scale(k, k);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, P.W, P.H);
+    if (pg.kind === "tree") s = drawTree(ctx, C, T, P);
+    
+    ctx.restore();
+    return s;
+  }
+  function render(C, T, L, pi, dpi) {
+    var P = paper(C), k = dpi / 25.4, c = document.createElement("canvas");
+    c.width = Math.round(P.W * k); c.height = Math.round(P.H * k);
+    var ctx = c.getContext("2d"); if (!ctx) return null;
+    drawPage(ctx, C, T, L, pi, k);
+    return c;
+  }
+
+  // ===== 画面 =====
+  var pvCanvas = null, lastC = null, lastT = null, lastL = null;
+  var KIND = { tree: "家系図", list: "人の一覧表" };
+  function refresh() {
+    var C = conf(), T = layoutTree(), L = layout(C), P = paper(C);
+    lastC = C; lastT = T; lastL = L;
+    $("pageStyle").textContent = "@page { size: " + (C.paper === "a3" ? "A3" : "A4") + " landscape; margin: 0; }";
+    var ps = $("inPage"), cur = +ps.value || 0; ps.textContent = "";
+    L.forEach(function (pg, i) { var o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + ". " + KIND[pg.kind] + (pg.of > 1 ? " " + (pg.idx + 1) + "/" + pg.of + "ページ" : ""); ps.appendChild(o); });
+    cur = Math.min(cur, L.length - 1); ps.value = cur;
+    $("pageField").classList.toggle("hidden", L.length < 2);
+    if (!pvCanvas) { pvCanvas = document.createElement("canvas"); pvCanvas.setAttribute("role", "img"); $("pv").appendChild(pvCanvas); }
+    var k = 1000 / P.W, w = Math.round(P.W * k), h = Math.round(P.H * k);
+    if (pvCanvas.width !== w || pvCanvas.height !== h) { pvCanvas.width = w; pvCanvas.height = h; }
+    var s = drawPage(pvCanvas.getContext("2d"), C, T, L, cur, k);
+    var sn = ppl.length + "人・" + (T.gens || 0) + "世代。" + (C.paper === "a3" ? "A3" : "A4") + "横の紙" + L.length + "枚。";
+    setSt("sumNote", sn, false);
+    pvCanvas.setAttribute("aria-label", KIND[L[cur].kind] + "の見本。" + sn);
+    $("barText").textContent = ppl.length + "人・" + (T.gens || 0) + "世代";
+    $("paperNote").textContent = (C.paper === "a3" ? "A3" : "A4") + "横で印刷します。画像で保存すると、コンビニのプリントでも印刷できます。「見本を大きく見る」は新しいタブで開きます。";
+    $("sampleRow").classList.toggle("hidden", ppl.length > 0);
+    var warn = [];
+    if (C.mode === "tree" && ppl.length && s < 0.8) warn.push("人数が多いので、家系図の字が小さくなっています(名前が約" + (4.4 * s).toFixed(1) + "mm)" + (s < 0.5 ? "。家ごとに分けて作ると、字が大きくなります" : "") + "。" + (FULL ? (C.paper === "a4" ? "用紙をA3にすると、字が大きくなります" : "全員は、人の一覧表で確かめられます") : "買い切り版なら、A3横でも印刷できます"));
+    if (C.mode === "tree" && skipGen) warn.push("親子が2段以上はなれている人が" + skipGen + "人います(線が間の段を通ります。夫婦の世代が合っているか確かめると安心です)");
+    if (ppl.length >= MAXP) warn.push(FULL ? "100人に達しているので、これ以上は入りません" : "無料版は20人までです(買い切り版は100人まで)");
+    var noRel = ppl.length > 1 ? ppl.filter(function (p) { return !p.parent && !p.spouse && !ppl.some(function (q) { return q.parent === p.id || q.parent === p.spouse && p.spouse; }); }).length : 0;
+    if (noRel) warn.push("親・配偶者・子のどれともつながっていない人が" + noRel + "人います(いちばん上の段に並びます)");
+    setSt("warnNote", warn.join("。") + (warn.length ? "。" : ""), false);
+    save();
+  }
+
+  // ===== 保存 =====
+  var FIELDS = ["inTitle", "inMemo", "inYears", "inNotes", "inPaper"];
+  var DEFAULTS = { inTitle: "", inMemo: "", inYears: "both", inNotes: "1", inPaper: "a4" };
+  FIELDS = FIELDS.filter(function (id) { return !!$(id); });
+  function save() {
+    try {
+      if (!$("chkKeep").checked) return;
+      var o = { ppl: ppl, dead: $("chkDead").checked, mode: (document.querySelector('input[name="mode"]:checked') || {}).value || "tree" };
+      FIELDS.forEach(function (id) { o[id] = $(id).value; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function setRadio(name, v) { var r = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (r) r.checked = true; }
+  function setDefaults() { FIELDS.forEach(function (id) { $(id).value = DEFAULTS[id]; }); $("chkDead").checked = true; setRadio("mode", "tree"); ppl = []; nextId = 1; editId = 0; }
+  function load() {
+    try {
+      if (localStorage.getItem(STORE + ":off") === "1") { $("chkKeep").checked = false; return false; }
+      var o = JSON.parse(localStorage.getItem(STORE) || "null"); if (!o || typeof o !== "object") return false;
+      return applyData(o);
+    } catch (e) { return false; }
+  }
+  var lastBad = 0, lastCut = 0;
+  function applyData(o) {
+    try {
+      FIELDS.forEach(function (id) { var v = o[id], el = $(id); if (typeof v !== "string") return; if (el.tagName === "SELECT") { if ([].some.call(el.options, function (op) { return op.value === v; })) el.value = v; } else el.value = v.slice(0, +el.getAttribute("maxlength") || 100); });
+      if (typeof o.dead === "boolean") $("chkDead").checked = o.dead;
+      if (o.mode === "tree" || o.mode === "list") setRadio("mode", o.mode);
+      if (Array.isArray(o.ppl)) {
+        // id は1から振り直し、親と配偶者も付け替える
+        var map = dict(), raw = []; lastBad = 0; lastCut = 0;
+        o.ppl.forEach(function (p) { if (!p || typeof p !== "object" || typeof p.id !== "number" || !isFinite(p.id) || map[p.id] !== undefined) { lastBad++; return; } if (raw.length >= MAXP) { lastCut++; return; } map[p.id] = raw.length + 1; raw.push(p); });
+        ppl = raw.map(function (p, i) { return { id: i + 1, name: clean(p.name, 20), note: clean(p.note, 16), born: clean(p.born, 12), died: clean(p.died, 12), parent: map[p.parent] || 0, spouse: map[p.spouse] || 0 }; });
+        nextId = ppl.length + 1;
+        // 夫婦は両方から指しているときだけ残す。親は自分や子孫を指していたら外す
+        ppl.forEach(function (p) { var s = byId(p.spouse); if (!s || s.spouse !== p.id || s.id === p.id) p.spouse = 0; });
+        ppl.forEach(function (p) { if (p.parent && descendants(p.id)[p.parent]) p.parent = 0; });
+        ppl.forEach(function (p) { if (p.spouse && badPair(p.id, p.parent, p.spouse)) { var s2 = byId(p.spouse); if (s2) s2.spouse = 0; p.spouse = 0; } });
+      }
+      return ppl.length > 0;
+    } catch (e) { return false; }
+  }
+  var EXP = "家系図の引き継ぎ用の文:";
+  $("expBtn").addEventListener("click", function () {
+    if (!ppl.length) { setSt("dataSt", "まだだれも入っていません。", true); return; }
+    var o = { ppl: ppl, dead: $("chkDead").checked }; FIELDS.forEach(function (id) { o[id] = $(id).value; });
+    copyText(EXP + JSON.stringify(o), function () { setSt2("dataSt", "引き継ぎ用の文をコピーしました(" + ppl.length + "人)。メモ帳やLINE・メールに貼って残せます。"); }, "dataSt");
+  });
+  $("impBtn").addEventListener("click", function () {
+    var t = String($("inImp").value), i = t.indexOf("{"), j = t.lastIndexOf("}"), o = null;
+    if (i >= 0 && j > i) { try { o = JSON.parse(t.slice(i, j + 1)); } catch (e) { o = null; } }
+    if (!o || typeof o !== "object" || !Array.isArray(o.ppl)) { setSt("dataSt", "引き継ぎ用の文が読めませんでした。「" + EXP + "」から最後の「}」まで、まるごと貼り付けてください。", true); return; }
+    var okN = o.ppl.filter(function (p) { return p && typeof p === "object" && typeof p.id === "number" && isFinite(p.id); }).length;
+    if (o.ppl.length && !okN) { setSt("dataSt", "引き継ぎ用の文の中の人が読めませんでした。文が途中で切れていないか確かめてください。", true); return; }
+    if (ppl.length && !window.confirm("今入っている" + ppl.length + "人を消して、貼り付けた内容に入れ替えますか?")) return;
+    setDefaults(); applyData(o); $("inImp").value = "";
+    resetForm(); renderPpl(); refresh();
+    setSt2("dataSt", "入れ替えました(" + ppl.length + "人)。", (lastCut ? (FULL ? "100人" : "無料版は20人") + "までなので、" + lastCut + "人は入っていません。" : "") + (lastBad ? "読めなかった人が" + lastBad + "人いました。" : ""));
+  });
+  $("chkKeep").addEventListener("change", function () {
+    try {
+      if ($("chkKeep").checked) { localStorage.removeItem(STORE + ":off"); save(); setSt2("dataSt", "このブラウザに自動で保存します。"); }
+      else { localStorage.removeItem(STORE); localStorage.setItem(STORE + ":off", "1"); setSt2("dataSt", "保存した分を消しました。これからは保存しません(ページを閉じると入力も消えます)。"); }
+    } catch (e) {}
+  });
+  $("clearBtn").addEventListener("click", function () {
+    if (!window.confirm("入れた人(" + ppl.length + "人)と表題などを全部消しますか?(このブラウザに自動で保存した内容も消えます。元に戻せません)")) return;
+    setDefaults(); resetForm(); renderPpl(); refresh();
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    setSt2("dataSt", "全部消しました。"); setSt2("pSt", "");
+  });
+
+  // ===== イベント =====
+  var timer = null;
+  function later() { clearTimeout(timer); timer = setTimeout(function () { timer = null; refresh(); }, 300); }
+  function flush() { if (timer) { clearTimeout(timer); timer = null; refresh(); } }
+  ["inTitle", "inMemo"].forEach(function (id) { $(id).addEventListener("input", later); });
+  ["inYears", "inNotes", "inPaper", "chkDead", "inPage"].forEach(function (id) { if ($(id)) $(id).addEventListener("change", refresh); });
+  [].forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) { r.addEventListener("change", function () { $("inPage").value = "0"; refresh(); }); });
+  $("sampleBtn").addEventListener("click", function () {
+    var ex = [["山田 一郎", "祖父", "1948", "2019", 0, 0], ["山田 和子", "祖母", "1951", "", 0, 1], ["佐藤 正", "祖父", "1950", "", 0, 0], ["佐藤 幸子", "祖母", "1953", "", 0, 3], ["山田 健一", "父", "1976", "", 1, 0], ["山田 美穂", "母", "1979", "", 3, 5], ["山田 由美", "おば", "1980", "", 1, 0], ["佐藤 大輔", "おじ", "1982", "", 3, 0], ["山田 蓮", "兄", "2008", "", 5, 0], ["山田 結衣", "わたし", "2014", "", 5, 0]];
+    ppl = []; nextId = 1;
+    ex.forEach(function (e) { var p = { id: nextId++, name: e[0], note: e[1], born: e[2], died: e[3], parent: e[4], spouse: 0 }; ppl.push(p); if (e[5]) setSpouse(p, e[5]); });
+    $("inTitle").value = "山田家 家系図";
+    resetForm(); renderPpl(); refresh();
+    setSt2("pSt", "例(父方と母方の祖父母・3世代10人)を入れました。直したり消したりして、そのまま使えます。");
+  });
+
+  // ===== 印刷・保存 =====
+  function toBlob(c) { return new Promise(function (res) { c.toBlob(function (b) { res(b); }, "image/png"); }); }
+  function download(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function renderAll(C, T, L) {
+    var out = [], p = Promise.resolve(), dpi = C.paper === "a3" ? 160 : 200;
+    L.forEach(function (_, i) { p = p.then(function () { var c = render(C, T, L, i, dpi); if (!c) throw new Error("canvas"); return toBlob(c).then(function (b) { c.width = c.height = 0; if (!b) throw new Error("blob"); out.push(b); }); }); });
+    return p.then(function () { return out; });
+  }
+  function ev(C, pages) { return { mode: C.mode, paper: C.paper, people: ppl.length, gens: lastT.gens || 0, pages: pages }; }
+  function needData() { if (ppl.length) return false; setSt("outSt", "先に人を入れてください。", true); return true; }
+  var busyFlag = false, printUrls = [];
+  function clearPrint() { printUrls.forEach(function (u) { URL.revokeObjectURL(u); }); printUrls = []; $("printArea").textContent = ""; document.body.classList.remove("printing"); }
+  $("printBtn").addEventListener("click", function () {
+    if (busyFlag) return;
+    flush(); if (needData()) return;
+    var C = lastC, T = lastT, L = lastL, P = paper(C);
+    busyFlag = true; clearPrint();
+    setSt("outSt", "印刷用の画像を作っています…");
+    renderAll(C, T, L).then(function (blobs) {
+      return Promise.all(blobs.map(function (b) {
+        return new Promise(function (res, rej) { var u = URL.createObjectURL(b), im = new Image(); printUrls.push(u); im.style.width = (P.W - 0.3) + "mm"; im.style.height = (P.H - 0.3) + "mm"; im.onload = res; im.onerror = function () { rej(new Error("img")); }; im.alt = ""; im.src = u; $("printArea").appendChild(im); });
+      })).then(function () { return blobs.length; });
+    }).then(function (cnt) {
+      document.body.classList.add("printing");
+      setSt("outSt", "印刷画面を開きました(紙" + cnt + "枚)。用紙の向きが「横」になっているか確かめると安心です。");
+      track("kakeizu_print", ev(C, cnt));
+      setTimeout(function () { window.print(); }, 50);
+    }).catch(function () { clearPrint(); setSt("outSt", "印刷用の画像を作れませんでした。ページを読み込み直して、もう一度お試しください。", true); }).then(function () { busyFlag = false; });
+  });
+  window.addEventListener("afterprint", clearPrint);
+  $("bigBtn").addEventListener("click", function () {
+    flush();
+    var c = render(lastC, lastT, lastL, +$("inPage").value || 0, 150); if (!c) return;
+    var w = window.open("", "_blank");
+    if (!w) { setSt("outSt", "新しいタブを開けませんでした(ポップアップがブロックされました)。「画像で保存」をお使いください。", true); return; }
+    toBlob(c).then(function (b) {
+      if (!b) { w.close(); return; }
+      var u = URL.createObjectURL(b); w.location.href = u;
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    }).catch(function () { w.close(); });
+  });
+  var saveMany = function (blobs, names) {
+    var p = Promise.resolve();
+    blobs.forEach(function (b, i) { p = p.then(function () { download(b, names[i]); return new Promise(function (r) { setTimeout(r, 700); }); }); });
+    return p;
+  };
+  function guard(v) { var s = String(v == null ? "" : v); return /^[=+\-@\t\r＝＋－＠]/.test(s) ? "'" + s : s; }
+  function listRows() {
+    var rows = [["名前", "続柄など", "生まれた年", "亡くなった年", "親", "配偶者"]];
+    ppl.forEach(function (p) { var par = byId(p.parent), ps = par ? byId(par.spouse) : null; rows.push([label(p), p.note, p.born, p.died, par ? label(par) + (ps ? "・" + label(ps) : "") : "", label(byId(p.spouse))]); });
+    return rows;
+  }
+  function copyText(text, done, st) {
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); if (ok) done(); else setSt(st, "コピーできませんでした。", true); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  $("copyBtn").addEventListener("click", function () {
+    flush(); if (needData()) return;
+    var text = listRows().map(function (r) { return r.map(function (c) { return guard(String(c).replace(/[\t\n]/g, " ")); }).join("\t"); }).join("\n") + "\n";
+    copyText(text, function () { setSt2("outSt", ppl.length + "人分を表としてコピーしました。Excelに貼り付けられます。"); }, "outSt");
+  });
+  
+  function safeName(s) {
+    var t = Array.from(String(s).replace(/[\/\\:*?"<>|]/g, "")).filter(function (ch) { var cp = ch.codePointAt(0); return cp >= 32 && cp !== 0x7f && !(cp >= 0x202a && cp <= 0x202e) && !(cp >= 0x2066 && cp <= 0x2069); }).join("").replace(/[. ]+$/, "") || "家系図";
+    return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(t) ? "_" + t : t;
+  }
+  $("pngBtn").addEventListener("click", function () {
+    if (busyFlag) return;
+    flush(); if (needData()) return;
+    var C = lastC, T = lastT, L = lastL, digits = Math.max(2, String(L.length).length);
+    var base = safeName((C.title || "家系図") + (C.mode === "list" ? "_人の一覧表" : ""));
+    var names = L.map(function (pg, i) { return base + (L.length > 1 ? "_" + String(i + 1).padStart(digits, "0") : "") + ".png"; });
+    var zipName = base + "_紙" + L.length + "枚.zip";
+    busyFlag = true; setSt("outSt", "画像を作っています…");
+    renderAll(C, T, L).then(function (blobs) {
+      var phone = window.matchMedia && matchMedia("(pointer:coarse)").matches, files = null;
+      track("kakeizu_save", ev(C, blobs.length));
+      try { files = blobs.map(function (b, i) { return new File([b], names[i], { type: "image/png" }); }); } catch (e) {}
+      if (phone && files && navigator.canShare && navigator.canShare({ files: files })) {
+        setSt("outSt", "共有メニューから、保存先(「画像を保存」など)を選ぶと保存できます。");
+        return navigator.share({ files: files }).then(function () { setSt("outSt", "保存(共有)が終わりました。"); }, function (err) {
+          if (err && err.name === "AbortError") { setSt("outSt", "共有をやめました。もう一度押すと保存できます。"); return; }
+          return saveMany(blobs, names, zipName).then(function () { setSt("outSt", "保存しました。"); });
+        });
+      }
+      return saveMany(blobs, names, zipName).then(function () { setSt("outSt", (blobs.length > 1 ? blobs.length + "枚の画像を" + (FULL ? "ZIPファイル1つにまとめて" : "") : "画像を") + "保存しました。"); });
+    }).catch(function () { setSt("outSt", "画像を作れませんでした。ページを読み込み直して、もう一度お試しください。", true); }).then(function () { busyFlag = false; });
+  });
+
+  function faq(id, q, a) { var li = $(id), st = document.createElement("strong"); st.textContent = q; li.textContent = ""; li.appendChild(st); li.appendChild(document.createTextNode(" " + a)); }
+  if (EDITION === "full") {
+    $("pro-section").classList.add("hidden");
+    $("keepHint").textContent = "保存しても、ブラウザの閲覧データを消したときや、別のブラウザで開いたとき、このファイルを別の場所へ動かしたときは、前の入力が出てこないことがあります。できあがったら、印刷か画像・CSVで残しておくと安心です。";
+    faq("faqPhone", "スマホで印刷するには?", "このファイルはパソコン用です。パソコンで「画像で保存」した画像をスマホに送れば、コンビニのプリントのアプリから印刷できます。");
+    faq("faqCount", "何人まで入る?", "100人までです。家系図として見やすいのは、A4で20人、A3で30人くらいまでです。全員は人の一覧表で確かめられます。");
+  } else {
+    faq("faqPhone", "スマホだけで作れる?", "作れます。スマホで入れて「画像で保存」すれば、コンビニのプリントのアプリなどから印刷できます。");
+    faq("faqCount", "何人まで入る?", "無料版は20人までです。買い切り版は100人まで入り、A3横でも印刷できます(家系図として見やすいのはA3で30人くらいまで。全員は人の一覧表で確かめられます)。");
+    $("privacyNote").innerHTML = '入力した内容はどこにも送信されません(すべてこのブラウザの中で処理し、保存のチェックがあるときだけ、このブラウザに保存します)。このページでは利用状況の把握のためにアクセス解析(Google Analytics)を使っています(入力した名前はふくみません)。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>';
+  }
+  setDefaults();
+  var loaded = load();
+  resetForm(); renderPpl(); refresh();
+  if (loaded) setSt2("pSt", "前回の入力(" + ppl.length + "人)を読み込みました。");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = ["A3横で印刷(親せきまで広げた家系図も大きく)", "人の一覧表を印刷・CSVで保存(100人まで)", "ツール名が入らない・無料版のデータも移せる"], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      if (/ください|できません|できませんでした|失敗|ありません|エラー/.test(els[i].textContent)) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥100・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥100・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥100・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥100・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
